@@ -31,24 +31,40 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ preselectedServi
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
+  const getWhatsAppMessageText = () => {
+    let msg = `¡Hola Auto Ràpid Manresa! Me gustaría solicitar una cita previa para mi vehículo:\n\n`;
+    msg += `👤 *Nombre:* ${formData.name}\n`;
+    msg += `📞 *Teléfono de contacto:* ${formData.phone}\n`;
+    if (formData.email) {
+      msg += `📧 *Email:* ${formData.email}\n`;
+    }
+    msg += `🚗 *Vehículo:* ${formData.vehicle ? formData.vehicle : 'No especificado'}\n`;
+    msg += `🔧 *Servicio solicitado:* ${formData.serviceType}\n`;
+    msg += `📅 *Fecha preferida:* ${formData.preferredDate ? formData.preferredDate : 'Lo antes posible'}\n`;
+    if (formData.message) {
+      msg += `💬 *Observaciones:* ${formData.message}\n`;
+    }
+    return msg;
+  };
+
+  const getWhatsAppUrl = () => {
+    return `https://wa.me/${WORKSHOP_CONTACT.whatsappNumber}?text=${encodeURIComponent(getWhatsAppMessageText())}`;
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.name || !formData.phone) return;
 
     setLoading(true);
+    
+    // Generate WhatsApp link and trigger redirection
+    const whatsappUrl = getWhatsAppUrl();
+    
     setTimeout(() => {
       setLoading(false);
       setSubmitted(true);
-    }, 600);
-  };
-
-  const generateWhatsAppMessage = () => {
-    const text = `Hola Auto Ràpid Manresa, mi nombre es ${formData.name}.
-Vehículo: ${formData.vehicle || 'No especificado'}
-Servicio: ${formData.serviceType}
-${formData.preferredDate ? `Fecha preferida: ${formData.preferredDate}` : ''}
-Mensaje: ${formData.message || 'Me gustaría consultar disponibilidad.'}`;
-    return `https://wa.me/${WORKSHOP_CONTACT.whatsappNumber}?text=${encodeURIComponent(text)}`;
+      window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+    }, 400);
   };
 
   return (
@@ -78,28 +94,33 @@ Mensaje: ${formData.message || 'Me gustaría consultar disponibilidad.'}`;
           </p>
 
           {submitted ? (
-            <div className="bg-orange-50 border border-orange-200 rounded-xl p-6 text-center space-y-4 animate-in fade-in duration-300">
+            <div className="bg-emerald-50/70 border border-emerald-200 rounded-xl p-6 text-center space-y-4 animate-in fade-in duration-300">
               <div className="w-14 h-14 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto">
                 <CheckCircle2 className="w-8 h-8" />
               </div>
               <div>
                 <h4 className="font-display font-bold text-lg text-[#0F172A]">
-                  ¡Mensaje recibido con éxito!
+                  ¡Solicitud de cita preparada!
                 </h4>
                 <p className="text-sm text-slate-600 mt-1 max-w-md mx-auto">
-                  Gracias <strong className="text-slate-800">{formData.name}</strong>. Nos pondremos en contacto contigo en el teléfono <strong className="text-slate-800">{formData.phone}</strong>.
+                  Se ha generado el mensaje de WhatsApp para el taller con los datos de <strong className="text-slate-800">{formData.name}</strong> ({formData.phone}).
                 </p>
+              </div>
+
+              {/* Message preview snippet */}
+              <div className="bg-white rounded-xl p-3.5 border border-emerald-200 text-left text-xs text-slate-700 whitespace-pre-line font-mono max-w-md mx-auto shadow-inner">
+                {getWhatsAppMessageText()}
               </div>
 
               <div className="pt-2 flex flex-col sm:flex-row gap-3 justify-center">
                 <a
-                  href={generateWhatsAppMessage()}
+                  href={getWhatsAppUrl()}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs md:text-sm px-5 py-2.5 rounded-xl transition-colors"
+                  className="inline-flex items-center justify-center gap-2 bg-[#25D366] hover:bg-emerald-600 text-white font-bold text-sm px-6 py-3 rounded-xl shadow-md hover:shadow-lg transition-all"
                 >
                   <MessageSquare className="w-4 h-4 fill-white" />
-                  <span>Enviar también por WhatsApp</span>
+                  <span>Abrir WhatsApp con Auto Ràpid</span>
                 </a>
                 <button
                   onClick={() => {
@@ -114,9 +135,9 @@ Mensaje: ${formData.message || 'Me gustaría consultar disponibilidad.'}`;
                       preferredDate: ''
                     });
                   }}
-                  className="text-xs font-semibold text-slate-600 hover:text-slate-900 py-2 px-4 rounded-xl border border-slate-300 transition-colors cursor-pointer"
+                  className="text-xs font-semibold text-slate-600 hover:text-slate-900 py-2.5 px-4 rounded-xl border border-slate-300 transition-colors cursor-pointer"
                 >
-                  Enviar otra consulta
+                  Modificar o nueva cita
                 </button>
               </div>
             </div>
@@ -238,17 +259,20 @@ Mensaje: ${formData.message || 'Me gustaría consultar disponibilidad.'}`;
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full bg-[#F97316] hover:bg-orange-600 text-white font-bold py-3.5 px-6 rounded-xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-70"
+                className="w-full bg-[#25D366] hover:bg-emerald-600 active:scale-[0.99] text-white font-bold py-3.5 px-6 rounded-xl shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2.5 cursor-pointer disabled:opacity-70 text-base"
               >
                 {loading ? (
-                  <span>Enviando mensaje...</span>
+                  <span>Generando mensaje de WhatsApp...</span>
                 ) : (
                   <>
-                    <Send className="w-4 h-4" />
-                    <span>Enviar Solicitud de Contacto</span>
+                    <MessageSquare className="w-5 h-5 fill-white" />
+                    <span>Solicitar Cita por WhatsApp</span>
                   </>
                 )}
               </button>
+              <p className="text-[11px] text-slate-400 text-center">
+                Al enviar el formulario, se abrirá WhatsApp con el mensaje estructurado listo para enviar al taller.
+              </p>
             </form>
           )}
         </div>
