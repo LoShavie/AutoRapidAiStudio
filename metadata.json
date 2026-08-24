@@ -1,0 +1,6 @@
+{
+  "name": "Auto Ràpid Manresa",
+  "description": "Página de contacto del taller mecánico y de mecánica rápida Auto Ràpid Manresa. Ubicación, horarios, formulario de contacto, teléfono y atención por WhatsApp.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
